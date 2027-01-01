@@ -14,7 +14,9 @@ def audit(text):
             event=None; continue
         if event is not None and ':' in line:
             key,value=line.split(':',1); event[key.split(';')[0]]=value
-    if 'BEGIN:VCALENDAR' not in text or 'END:VCALENDAR' not in text: errors.append('missing VCALENDAR boundary')
+    lines = [line.upper() for line in text.splitlines() if line]
+    if not lines or lines[0] != 'BEGIN:VCALENDAR' or lines[-1] != 'END:VCALENDAR':
+        errors.append('missing VCALENDAR boundary')
     return errors
 
 if __name__=='__main__':
