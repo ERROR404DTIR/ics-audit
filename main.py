@@ -3,7 +3,14 @@ from pathlib import Path
 
 def audit(text):
     errors=[]; seen=set(); event=None
-    for number,line in enumerate(text.replace('\r','').split('\n'),1):
+    # Keep the first physical line number for diagnostics after unfolding.
+    lines = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if lines and line.startswith((' ', '\t')):
+            lines[-1][1] += line[1:]
+        else:
+            lines.append([number, line])
+    for number, line in lines:
         if line=='BEGIN:VEVENT': event={'line':number}; continue
         if line=='END:VEVENT' and event is not None:
             if 'DTSTART' not in event: errors.append(f"{event['line']}: missing DTSTART")
